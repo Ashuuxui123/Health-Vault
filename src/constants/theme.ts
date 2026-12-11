@@ -37,6 +37,11 @@ export const Colors = {
 
   // Status
   danger: '#EF4444',
+  success: '#15803D',
+
+  // Welcome screen
+  ink: '#0D1B2A',
+  textLegal: '#6B7280',
 
   // Chart bars
   chartLight: '#7C9CC4',
@@ -55,6 +60,24 @@ export const SkyGradient = {
   colors: ['#4681B4', '#95BBE2', '#E4ECF4', '#F4F7FA', '#F6F8FB'] as const,
   locations: [0, 0.3, 0.55, 0.75, 1] as const,
 };
+
+/** Welcome & sign-in sky gradient (Figma 68:2271). */
+export const WelcomeGradient = {
+  colors: ['#4681B4', '#8FB6DF', '#E1EAF4', '#F3F6FA', '#F6F8FB'] as const,
+  locations: [0, 0.2, 0.4, 0.6, 1] as const,
+};
+
+/** Primary call-to-action button (Figma "Continue with Face ID"). */
+export const PrimaryButton = {
+  colors: ['#3B8BF5', '#1566E0'] as const,
+  shadow: {
+    shadowColor: '#1466E0',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 18,
+    elevation: 6,
+  },
+} as const;
 
 export const Spacing = {
   xxs: 2,
