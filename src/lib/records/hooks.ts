@@ -92,3 +92,20 @@ export function useRestoreRecord() {
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.records }),
   });
 }
+
+export function useUpdateFolder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      patch,
+    }: {
+      id: string;
+      patch: { name?: string; status?: FolderStatus; description?: string | null };
+    }) => api.updateFolder(id, patch),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.folders });
+      qc.invalidateQueries({ queryKey: keys.records });
+    },
+  });
+}

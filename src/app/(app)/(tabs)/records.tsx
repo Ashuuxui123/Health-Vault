@@ -1,5 +1,3 @@
-import { PlaceholderScreen } from '@/screens/placeholder-screen';
+import { RecordsScreen } from '@/screens/records/records-screen';
 
-export default function RecordsRoute() {
-  return <PlaceholderScreen title="Records" />;
-}
+export default RecordsScreen;

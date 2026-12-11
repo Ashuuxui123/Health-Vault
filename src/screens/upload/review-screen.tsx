@@ -16,26 +16,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DateField } from '@/components/fields/date-field';
-import { FolderSheet, ProviderSheet, TypeSheet, providerIcon } from '@/components/fields/record-pickers';
+import { RecordForm } from '@/components/fields/record-form';
 import { GlassView } from '@/components/glass-view';
-import { FileTextIcon, FolderLineIcon, PlusIcon, SparkleIcon } from '@/components/line-icons';
-import {
-  Chip,
-  FieldLabel,
-  ListRow,
-  Panel,
-  PrimaryButton,
-  ScreenHeader,
-  SelectField,
-  Sheet,
-  SkyBackground,
-  TextField,
-  Toggle,
-} from '@/components/ui';
-import { Colors, Fonts, Radius, Shadows, Spacing } from '@/constants/theme';
+import { FileTextIcon, PlusIcon, SparkleIcon } from '@/components/line-icons';
+import { ListRow, Panel, PrimaryButton, ScreenHeader, Sheet, SkyBackground } from '@/components/ui';
+import { Colors, Fonts, Shadows, Spacing } from '@/constants/theme';
 import { useFolders, useProviders } from '@/lib/records/hooks';
-import { PRIMARY_RECORD_TYPES, RECORD_TYPES } from '@/lib/records/model';
 import { detailsReader } from '@/lib/upload/autofill';
 import { pickDocuments, pickFromGallery, takePhoto } from '@/lib/upload/pickers';
 import { startSave } from '@/lib/upload/save';
@@ -51,7 +37,7 @@ export function ReviewScreen() {
   const { data: providers, isFetched: providersLoaded } = useProviders();
   const { data: folders = [] } = useFolders();
 
-  const [sheet, setSheet] = useState<null | 'provider' | 'folder' | 'type' | 'page'>(null);
+  const [sheet, setSheet] = useState<null | 'page'>(null);
 
   // Fill in what we can, once, when the screen opens.
   useEffect(() => {
@@ -108,8 +94,6 @@ export function ReviewScreen() {
       Alert.alert('Couldn’t add the page', e instanceof Error ? e.message : String(e));
     }
   }
-
-  const typeIsPrimary = draft ? PRIMARY_RECORD_TYPES.includes(draft.record_type) : true;
 
   return (
     <View style={styles.root}>
@@ -182,102 +166,7 @@ export function ReviewScreen() {
           {!draft ? (
             <ActivityIndicator color={Colors.white} style={{ marginTop: Spacing.xl }} />
           ) : (
-            <GlassView variant="field" style={styles.form}>
-              <View>
-                <FieldLabel>Record name</FieldLabel>
-                <TextField
-                  value={draft.title}
-                  onChangeText={(title) => upload.updateDraft({ title })}
-                  placeholder="e.g. Blood Report – Nov 2025"
-                  returnKeyType="done"
-                />
-              </View>
-
-              <View>
-                <FieldLabel>Record type</FieldLabel>
-                <View style={styles.chips}>
-                  {PRIMARY_RECORD_TYPES.map((t) => (
-                    <Chip
-                      key={t}
-                      tone="blue"
-                      label={RECORD_TYPES[t].label}
-                      selected={draft.record_type === t}
-                      onPress={() => upload.updateDraft({ record_type: t })}
-                    />
-                  ))}
-                  <Chip
-                    tone="blue"
-                    label={typeIsPrimary ? 'More…' : RECORD_TYPES[draft.record_type].label}
-                    selected={!typeIsPrimary}
-                    onPress={() => setSheet('type')}
-                  />
-                </View>
-              </View>
-
-              <View>
-                <FieldLabel>Hospital or lab</FieldLabel>
-                <SelectField
-                  label="Hospital or lab"
-                  value={provider?.name}
-                  placeholder="Choose or add (optional)"
-                  icon={providerIcon(provider?.kind, provider ? Colors.blue : Colors.placeholder)}
-                  onPress={() => setSheet('provider')}
-                />
-              </View>
-
-              <View style={styles.twoCol}>
-                <View style={{ flex: 1 }}>
-                  <FieldLabel>Date of record</FieldLabel>
-                  <DateField
-                    label="Date of record"
-                    value={draft.record_date}
-                    onChange={(record_date) => upload.updateDraft({ record_date })}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <FieldLabel>Doctor</FieldLabel>
-                  <TextField
-                    value={draft.doctor_name}
-                    onChangeText={(doctor_name) => upload.updateDraft({ doctor_name })}
-                    placeholder="Optional"
-                    autoCapitalize="words"
-                  />
-                </View>
-              </View>
-
-              <View>
-                <FieldLabel>Treatment folder</FieldLabel>
-                <SelectField
-                  label="Treatment folder"
-                  value={folder?.name}
-                  placeholder="Choose a folder (optional)"
-                  icon={folder ? <FolderLineIcon size={20} color={Colors.blue} /> : undefined}
-                  onPress={() => setSheet('folder')}
-                />
-              </View>
-
-              <View>
-                <FieldLabel>Notes</FieldLabel>
-                <TextField
-                  value={draft.notes}
-                  onChangeText={(notes) => upload.updateDraft({ notes })}
-                  placeholder="Add a note for yourself"
-                  multiline
-                />
-              </View>
-
-              <View style={styles.toggleRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.toggleTitle}>Mark as important</Text>
-                  <Text style={styles.toggleCopy}>Pin to the top of Records</Text>
-                </View>
-                <Toggle
-                  label="Mark as important"
-                  value={draft.is_important}
-                  onValueChange={(is_important) => upload.updateDraft({ is_important })}
-                />
-              </View>
-            </GlassView>
+            <RecordForm draft={draft} onChange={(patch) => upload.updateDraft(patch)} />
           )}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -286,26 +175,6 @@ export function ReviewScreen() {
         <PrimaryButton label="Save to Vault" onPress={save} disabled={!draft || files.length === 0} />
       </View>
 
-      <ProviderSheet
-        visible={sheet === 'provider'}
-        onClose={() => setSheet(null)}
-        selectedId={draft?.provider_id ?? null}
-        onSelect={(p) => upload.updateDraft({ provider_id: p?.id ?? null })}
-      />
-      <FolderSheet
-        visible={sheet === 'folder'}
-        onClose={() => setSheet(null)}
-        selectedId={draft?.folder_id ?? null}
-        onSelect={(f) => upload.updateDraft({ folder_id: f?.id ?? null })}
-      />
-      {draft ? (
-        <TypeSheet
-          visible={sheet === 'type'}
-          onClose={() => setSheet(null)}
-          value={draft.record_type}
-          onSelect={(record_type) => upload.updateDraft({ record_type })}
-        />
-      ) : null}
       <Sheet visible={sheet === 'page'} onClose={() => setSheet(null)} title="Add a page">
         <Panel>
           <ListRow title="Scan with camera" onPress={() => { setSheet(null); router.push('/upload/scan'); }} />
@@ -367,11 +236,5 @@ const styles = StyleSheet.create({
   },
   bannerTitle: { fontFamily: Fonts.semiBold, fontSize: 13, color: Colors.text },
   bannerCopy: { fontFamily: Fonts.regular, fontSize: 12, color: Colors.textSecondary },
-  form: { borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.lg },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  twoCol: { flexDirection: 'row', gap: Spacing.md },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  toggleTitle: { fontFamily: Fonts.semiBold, fontSize: 15, color: Colors.text },
-  toggleCopy: { fontFamily: Fonts.regular, fontSize: 12, color: Colors.textSecondary },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: Spacing.screen },
 });

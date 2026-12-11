@@ -410,10 +410,9 @@ function SaveProgress({ job }: { job: ActiveJob }) {
   );
 }
 
-function openSaved(_recordId: string | null) {
+function openSaved(recordId: string | null) {
   upload.reset();
-  // The record screen comes in the next change; until then show it in Records.
-  router.navigate('/records');
+  if (recordId) router.push({ pathname: '/record/[id]', params: { id: recordId } });
 }
 
 const styles = StyleSheet.create({
