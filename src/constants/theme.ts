@@ -37,7 +37,21 @@ export const Colors = {
 
   // Status
   danger: '#EF4444',
+  dangerText: '#DC2F3C',
   success: '#15803D',
+  successBright: '#22A55B',
+  warning: '#F59E0B',
+  warningBg: '#FDF3D7',
+  warningText: '#8A4B08',
+
+  // Upload, Records and Record screens
+  blue: '#1F6FEB', // links, selected state, progress
+  blueSoft: '#E6EFFC',
+  border: '#E3E8EF',
+  hairline: '#EDF0F4',
+  fieldBg: '#FFFFFF',
+  placeholder: '#9AA4B2',
+  viewerBg: '#111827',
 
   // Welcome screen
   ink: '#0D1B2A',

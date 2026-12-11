@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { QueryProvider } from '@/lib/query';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -17,7 +18,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <RootNavigator />
+        <QueryProvider>
+          <RootNavigator />
+        </QueryProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );
