@@ -140,3 +140,45 @@ export function ProfileIcon({ size = 20, color = Colors.slate }: IconProps) {
     </Svg>
   );
 }
+
+/** Green shield check used in the Welcome screen's selling points (Figma 68:2307). */
+export function ShieldCheckIcon({ size = 14, color = Colors.success }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 14 14" fill="none">
+      <Path
+        d="M7 1.5L11.5 3.3V6.7C11.5 9.5 9.5 11.5 7 12.5C4.5 11.5 2.5 9.5 2.5 6.7V3.3L7 1.5Z"
+        stroke={color}
+        strokeWidth={1.3}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M5 7L6.4 8.4L9 5.8"
+        stroke={color}
+        strokeWidth={1.3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/** Envelope for the email sign-in button, drawn to match the Face ID icon's 22 box. */
+export function MailIcon({ size = 22, color = Colors.white }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 22 22" fill="none">
+      <Path
+        d="M3.667 4.583h14.666c.507 0 .917.41.917.917v11c0 .506-.41.917-.917.917H3.667a.917.917 0 0 1-.917-.917v-11c0-.506.41-.917.917-.917Z"
+        stroke={color}
+        strokeWidth={1.71}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="m2.75 6.417 7.25 5.07a1.75 1.75 0 0 0 2 0l7.25-5.07"
+        stroke={color}
+        strokeWidth={1.71}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
