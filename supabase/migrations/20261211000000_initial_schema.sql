@@ -195,6 +195,23 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- Table access for the app. Newer Supabase projects don't expose new tables
+-- automatically, so grant signed-in users access here; RLS below still limits
+-- them to their own rows. Signed-out visitors (anon) get nothing.
+-- ---------------------------------------------------------------------------
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete
+  on public.providers, public.folders, public.records, public.medical_ids, public.share_links
+  to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select on public.ai_usage to authenticated;
+revoke all
+  on public.profiles, public.providers, public.folders, public.records,
+     public.medical_ids, public.share_links, public.ai_usage
+  from anon;
+
+-- ---------------------------------------------------------------------------
 -- Row-level security: owner only.
 -- ---------------------------------------------------------------------------
 
