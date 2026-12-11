@@ -128,15 +128,20 @@ export function RecordCard({
   date,
   image,
   tile,
+  onPress,
 }: {
   title: string;
   source: string;
   date: string;
   image: ImageSourcePropType;
-  tile: RecordTypeTile;
+  tile?: RecordTypeTile;
+  onPress?: () => void;
 }) {
   return (
-    <Pressable style={[styles.card, styles.recordCard, Shadows.cardSmall]} accessibilityRole="button">
+    <Pressable
+      onPress={onPress}
+      style={[styles.card, styles.recordCard, Shadows.cardSmall]}
+      accessibilityRole="button">
       <TypeTile image={image} tile={tile} height={44} />
       <View style={{ flex: 1, gap: Spacing.xxs }}>
         <Text style={Type.cardTitle} numberOfLines={1}>
@@ -158,14 +163,19 @@ export function ProviderCard({
   count,
   image,
   trend,
+  onPress,
 }: {
   name: string;
   count: string;
   image: ImageSourcePropType;
   trend: readonly number[];
+  onPress?: () => void;
 }) {
   return (
-    <Pressable style={[styles.card, styles.providerCard, Shadows.cardSmall]} accessibilityRole="button">
+    <Pressable
+      onPress={onPress}
+      style={[styles.card, styles.providerCard, Shadows.cardSmall]}
+      accessibilityRole="button">
       <Image source={image} style={{ width: 40, height: 40 }} contentFit="contain" />
       <View style={{ gap: Spacing.xxs, alignSelf: 'stretch' }}>
         <Text style={Type.cardTitle}>{name}</Text>
@@ -195,14 +205,19 @@ export function FolderCard({
   count,
   image,
   tile,
+  onPress,
 }: {
   name: string;
   count: string;
   image: ImageSourcePropType;
   tile?: RecordTypeTile;
+  onPress?: () => void;
 }) {
   return (
-    <Pressable style={[styles.card, styles.folderCard, Shadows.cardSmall]} accessibilityRole="button">
+    <Pressable
+      onPress={onPress}
+      style={[styles.card, styles.folderCard, Shadows.cardSmall]}
+      accessibilityRole="button">
       <TypeTile image={image} tile={tile} />
       <View style={{ flex: 1, gap: Spacing.xxs }}>
         <Text style={Type.cardTitle} numberOfLines={2}>
@@ -215,9 +230,20 @@ export function FolderCard({
   );
 }
 
-export function ActionTile({ icon, label }: { icon: ReactNode; label: string }) {
+export function ActionTile({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: ReactNode;
+  label: string;
+  onPress?: () => void;
+}) {
   return (
-    <Pressable style={[styles.card, styles.actionTile, Shadows.cardSmall]} accessibilityRole="button">
+    <Pressable
+      onPress={onPress}
+      style={[styles.card, styles.actionTile, Shadows.cardSmall]}
+      accessibilityRole="button">
       {icon}
       <Text style={[Type.label, { textAlign: 'center' }]}>{label}</Text>
     </Pressable>

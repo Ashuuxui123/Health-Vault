@@ -28,6 +28,16 @@ installs the app. Each person only ever sees their own records and files.
    `providers`, `medical_ids`, `share_links` and `ai_usage`, and
    **Storage** lists a bucket called `records` marked private.
 
+### 2b. Run the second update (records with several pages)
+
+Do this once, after step 2 (it is also needed if you set things up before
+December 12):
+
+1. **SQL Editor > New query**.
+2. Copy all of [`supabase/migrations/20261212000000_records_files_and_folders.sql`](../supabase/migrations/20261212000000_records_files_and_folders.sql),
+   paste it and click **Run**. It should say "Success. No rows returned".
+3. Check: **Table Editor** now also lists `record_files`.
+
 ## 3. Turn off email confirmation (recommended for now)
 
 By default Supabase emails a confirmation link to every new account. The free

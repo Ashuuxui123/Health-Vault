@@ -1,28 +1,22 @@
-import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
+import { Stack } from 'expo-router';
+import { View } from 'react-native';
 
-import { TabBar, TabButton } from '@/components/tab-bar';
+import { ToastHost } from '@/components/toast';
 
-/** Signed-in area: the four main tabs under the glass tab bar. */
+/** Signed-in area: the tabs, plus full-screen steps that hide the tab bar. */
 export default function AppLayout() {
   return (
-    <Tabs>
-      <TabSlot style={{ flex: 1 }} />
-      <TabList asChild>
-        <TabBar>
-          <TabTrigger name="index" href="/" asChild>
-            <TabButton label="Home" />
-          </TabTrigger>
-          <TabTrigger name="records" href="/records" asChild>
-            <TabButton label="Records" />
-          </TabTrigger>
-          <TabTrigger name="upload" href="/upload" asChild>
-            <TabButton label="Upload" />
-          </TabTrigger>
-          <TabTrigger name="profile" href="/profile" asChild>
-            <TabButton label="Profile" />
-          </TabTrigger>
-        </TabBar>
-      </TabList>
-    </Tabs>
+    <View style={{ flex: 1 }}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="upload/scan" options={{ animation: 'fade', presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="upload/files" />
+        <Stack.Screen name="upload/review" />
+        <Stack.Screen name="record/[id]/index" />
+        <Stack.Screen name="record/[id]/edit" />
+        <Stack.Screen name="record/[id]/view" options={{ animation: 'fade', presentation: 'fullScreenModal' }} />
+      </Stack>
+      <ToastHost aboveTabBar />
+    </View>
   );
 }

@@ -27,7 +27,8 @@ import {
 } from '@/components/icons';
 import { TAB_BAR_CLEARANCE } from '@/components/tab-bar';
 import { Colors, Layout, Radius, SkyGradient, Spacing, Type } from '@/constants/theme';
-import { HomeImages, homeData } from '@/data/home';
+import { HomeImages } from '@/data/home';
+import { useHomeData } from '@/lib/records/home-data';
 
 const statIcons = {
   records: <DocumentIcon />,
@@ -36,7 +37,7 @@ const statIcons = {
 
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const data = homeData;
+  const data = useHomeData();
 
   return (
     <View style={styles.root}>
@@ -52,14 +53,14 @@ export function HomeScreen() {
         <View style={[styles.content, { paddingTop: insets.top }]}>
           {/* Top bar */}
           <View style={styles.topBar}>
-            <IconButton label="Menu">
+            <IconButton label="Records" onPress={() => router.navigate('/records')}>
               <GridIcon />
             </IconButton>
             <View style={styles.topActions}>
-              <IconButton label="Saved">
+              <IconButton label="Pinned records" onPress={() => router.navigate('/records')}>
                 <BookmarkIcon />
               </IconButton>
-              <IconButton label="Notifications" badge={data.unreadNotifications}>
+              <IconButton label="Notifications">
                 <BellIcon />
               </IconButton>
             </View>
@@ -68,7 +69,9 @@ export function HomeScreen() {
           {/* Greeting */}
           <View style={{ gap: Spacing.xs }}>
             <Text style={[Type.eyebrow, { color: Colors.textOnDarkMuted }]}>{data.dateLabel}</Text>
-            <Text style={Type.greeting}>Good morning, {data.user.firstName}</Text>
+            <Text style={Type.greeting}>
+              {data.greeting}, {data.firstName}
+            </Text>
           </View>
 
           {/* Vault status */}
@@ -93,7 +96,9 @@ export function HomeScreen() {
           </View>
 
           {/* Search */}
-          <Pressable onPress={() => router.navigate('/records')} accessibilityRole="search">
+          <Pressable
+            onPress={() => router.navigate({ pathname: '/records', params: { focus: 'search' } })}
+            accessibilityRole="search">
             <GlassView variant="field" style={styles.search}>
               <SearchIcon />
               <Text style={styles.searchText}>SEARCH RECORDS</Text>
@@ -116,49 +121,99 @@ export function HomeScreen() {
 
           {/* Recent records */}
           <View style={styles.section}>
-            <SectionTitle title="Recent Records" />
-            <View style={[styles.row, { alignItems: 'flex-start' }]}>
-              {data.recentRecords.map((r) => (
-                <RecordCard key={r.id} {...r} />
-              ))}
-            </View>
+            <SectionTitle
+              title="Recent Records"
+              action={data.totalRecords ? 'See all' : undefined}
+              onAction={() => router.navigate('/records')}
+            />
+            {data.recent.length ? (
+              <View style={[styles.row, { alignItems: 'flex-start' }]}>
+                {data.recent.map((r) => (
+                  <RecordCard
+                    key={r.id}
+                    {...r}
+                    onPress={() => router.push({ pathname: '/record/[id]', params: { id: r.id } })}
+                  />
+                ))}
+                {data.recent.length === 1 ? <View style={{ flex: 1 }} /> : null}
+              </View>
+            ) : (
+              <EmptyCard
+                text={data.loading ? 'Loading your records…' : 'No records yet. Upload a report, scan or prescription to start your vault.'}
+                action={data.loading ? undefined : 'Upload'}
+              />
+            )}
           </View>
 
           {/* Providers */}
           <View style={styles.section}>
             <SectionTitle
               title="Healthcare Providers"
-              subtitle={`${data.providers.connectedFolders} connected folders`}
-              action="View all"
-              onAction={() => router.navigate('/records')}
+              subtitle={`${data.providers.total} connected`}
+              action={data.providers.total ? 'View all' : undefined}
+              onAction={() => router.navigate({ pathname: '/records', params: { tab: 'providers' } })}
             />
-            <View style={[styles.row, styles.rowTight, { alignItems: 'stretch' }]}>
-              {data.providers.items.map((p) => (
-                <ProviderCard key={p.id} {...p} />
-              ))}
-            </View>
+            {data.providers.items.length ? (
+              <View style={[styles.row, styles.rowTight, { alignItems: 'stretch' }]}>
+                {data.providers.items.map((p) => (
+                  <ProviderCard
+                    key={p.id}
+                    {...p}
+                    onPress={() => router.navigate({ pathname: '/records', params: { provider: p.id } })}
+                  />
+                ))}
+                {Array.from({ length: 3 - data.providers.items.length }, (_, i) => (
+                  <View key={i} style={{ flex: 1 }} />
+                ))}
+              </View>
+            ) : (
+              <EmptyCard text="Hospitals and labs you pick while uploading show up here." />
+            )}
           </View>
 
           {/* Treatment folders */}
           <View style={styles.section}>
-            <SectionTitle title="Treatment folders" />
-            <View style={{ gap: Spacing.md }}>
-              {[0, 2].map((start) => (
-                <View key={start} style={[styles.row, styles.rowTight]}>
-                  {data.treatmentFolders.slice(start, start + 2).map((f) => (
-                    <FolderCard key={f.id} {...f} />
+            <SectionTitle
+              title="Treatment folders"
+              action={data.folders.length ? 'View all' : undefined}
+              onAction={() => router.navigate({ pathname: '/records', params: { tab: 'treatments' } })}
+            />
+            {data.folders.length ? (
+              <View style={{ gap: Spacing.md }}>
+                {[0, 2]
+                  .filter((start) => start < data.folders.length)
+                  .map((start) => (
+                    <View key={start} style={[styles.row, styles.rowTight]}>
+                      {data.folders.slice(start, start + 2).map((f) => (
+                        <FolderCard
+                          key={f.id}
+                          {...f}
+                          onPress={() => router.navigate({ pathname: '/records', params: { folder: f.id } })}
+                        />
+                      ))}
+                      {data.folders.slice(start, start + 2).length === 1 ? <View style={{ flex: 1 }} /> : null}
+                    </View>
                   ))}
-                </View>
-              ))}
-            </View>
+              </View>
+            ) : (
+              <EmptyCard text="Group records by treatment, like Cardiology. Create folders while uploading or in Records." />
+            )}
           </View>
 
           {/* Quick actions */}
           <View style={styles.section}>
             <SectionTitle title="Quick actions" />
             <View style={[styles.row, styles.rowTight]}>
-              <ActionTile icon={<ScanIcon />} label={'Scan\nDocument'} />
-              <ActionTile icon={<CloudUploadIcon />} label={'Upload\nPDF'} />
+              <ActionTile
+                icon={<ScanIcon />}
+                label={'Scan\nDocument'}
+                onPress={() => router.push('/upload/scan')}
+              />
+              <ActionTile
+                icon={<CloudUploadIcon />}
+                label={'Upload\nPDF'}
+                onPress={() => router.navigate('/upload')}
+              />
             </View>
           </View>
         </View>
@@ -167,17 +222,32 @@ export function HomeScreen() {
   );
 }
 
+function EmptyCard({ text, action }: { text: string; action?: string }) {
+  return (
+    <Pressable
+      onPress={action ? () => router.navigate('/upload') : undefined}
+      disabled={!action}
+      style={styles.emptyCard}
+      accessibilityRole={action ? 'button' : undefined}>
+      <Text style={[Type.meta, { flex: 1 }]}>{text}</Text>
+      {action ? <Text style={Type.link}>{action.toUpperCase()}</Text> : null}
+    </Pressable>
+  );
+}
+
 function IconButton({
   label,
   badge = 0,
+  onPress,
   children,
 }: {
   label: string;
   badge?: number;
+  onPress?: () => void;
   children: ReactNode;
 }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <GlassView variant="button" style={styles.iconButton}>
         {children}
       </GlassView>
@@ -237,4 +307,15 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.cardGap, alignItems: 'center' },
   rowTight: { gap: Spacing.cardGapTight },
   section: { gap: Spacing.sectionTitle },
+  emptyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#B8C6D8',
+    backgroundColor: 'rgba(255,255,255,0.6)',
+  },
 });
